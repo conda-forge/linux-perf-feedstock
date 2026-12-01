@@ -30,7 +30,7 @@ requirements:
     - make
     - flex
     - bison
-    - pkg-config
+    - pkgconf
     # clang builds the BPF skeletons; openjdk supplies the JNI headers for jvmti
     - clang
     - openjdk
