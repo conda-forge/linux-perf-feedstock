@@ -2,7 +2,7 @@ schema_version: 1
 
 context:
   name: linux-perf
-  version: "7.3"
+  version: "7.3.7"
 
 package:
   name: ${{ name|lower }}
@@ -10,7 +10,7 @@ package:
 
 source:
   url: https://cdn.kernel.org/pub/linux/kernel/v${{ (version | split("."))[0] }}.x/linux-${{ version }}.tar.xz
-  sha256: 87363c24f10e06321eb362765521094e94471f6bff8bce2d6b3e40f39f004953
+  sha256: c4cbb90c12f90d59e49320b9ab0b5e7b7de0c15dd56ede5bc0c81ba16b30e59d
 
 build:
   number: 0
@@ -30,7 +30,7 @@ requirements:
     - make
     - flex
     - bison
-    - pkg-config
+    - pkgconf
     # clang builds the BPF skeletons; openjdk supplies the JNI headers for jvmti
     - clang
     - openjdk
