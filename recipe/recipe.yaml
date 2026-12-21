@@ -2,7 +2,7 @@ schema_version: 1
 
 context:
   name: linux-perf
-  version: "7.3.10"
+  version: "7.4"
 
 package:
   name: ${{ name|lower }}
@@ -10,7 +10,7 @@ package:
 
 source:
   url: https://cdn.kernel.org/pub/linux/kernel/v${{ (version | split("."))[0] }}.x/linux-${{ version }}.tar.xz
-  sha256: 42d0e97a7573f377b98f372b69a71c4e7551c9694937917134f076d4961030a1
+  sha256: 59e4a4492710120c2bbbb4308a230137d40e5c3addfda656ef443153f02c5db6
 
 build:
   number: 0
@@ -47,19 +47,19 @@ requirements:
     - liblzma-devel
     - zlib
     - zstd
+    # builds the perf extension module that perf's Python scripts import
     - python
-    # `libpython` is unversioned and has no run_exports, so pin it to the
-    # variant's Python or the solver happily grabs a mismatched CPython
+    # perf's python-module feature probe links an executable against
+    # libpython, which `python` no longer pulls in from 3.15; nothing
+    # installed links it
     - libpython ${{ python }}
     - setuptools
   ignore_run_exports:
     by_name:
       - openssl
+      - libpython
   run:
     - python
-    # perf links libpython.so.1.0, which every CPython now ships in its own
-    # package rather than inside `python`
-    - libpython ${{ python }}
     - libnuma
 
 tests:
@@ -67,9 +67,11 @@ tests:
       - perf version --build-options
       # any of these features silently flipping to OFF (as the TUI did for
       # every historical build of this feedstock) should fail the test
-      - 'for f in bpf_skeletons libtraceevent libslang libcapstone libelf dwarf debuginfod libpython libnuma zlib lzma zstd bpf aio; do perf version --build-options | grep -E "$f: +\[ on" || { echo "feature $f is not enabled"; exit 1; }; done'
+      - 'for f in bpf_skeletons libtraceevent libslang libcapstone libelf dwarf debuginfod python-module libnuma zlib lzma zstd bpf aio; do perf version --build-options | grep -E "$f: +\[ on" || { echo "feature $f is not enabled"; exit 1; }; done'
       # enumerating events works without perf_event_open permissions
       - 'perf list | grep -i "cpu-clock"'
+      # perf no longer embeds Python; its scripts import this module instead
+      - 'PYTHONPATH="$PREFIX/libexec/perf-core/python" python -c "import perf; perf.cpu_map()"'
   - package_contents:
       # strict: any packaged file not matched below fails the build
       strict: true
