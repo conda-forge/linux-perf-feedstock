@@ -49,10 +49,15 @@ requirements:
     - zstd
     # builds the perf extension module that perf's Python scripts import
     - python
+    # perf's python-module feature probe links an executable against
+    # libpython, which `python` no longer pulls in from 3.15; nothing
+    # installed links it
+    - libpython ${{ python }}
     - setuptools
   ignore_run_exports:
     by_name:
       - openssl
+      - libpython
   run:
     - python
     - libnuma
